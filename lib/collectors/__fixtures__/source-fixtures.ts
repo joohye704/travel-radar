@@ -1,0 +1,17 @@
+export const SOURCE_FIXTURES: Record<string, string> = {
+  "jp-jma-cyclone": JSON.stringify([{ title: "Typhoon No. 7", url: "/multi/cyclone/cyclone_detail.html?id=7", reportDateTime: "2026-08-11 09:00" }]),
+  "jp-jma-warning": `<main id="contents"><h1>Weather Warnings</h1><p>Heavy rain warning for Okinawa.</p></main>`,
+  "jp-jma-quake": JSON.stringify({ items: [{ headline: "Earthquake information", link: "/multi/quake/quake_detail.html?id=1", datetime: "2026-08-11 10:30" }] }),
+  "jp-jr-east": `<main class="traininfo"><h1>JR East Train Status</h1><p>Yamanote Line: Delayed</p></main>`,
+  "jp-jnto-events": `<main><article class="c-card"><a href="/en/spot/1234/"><h3>Aomori Nebuta Festival</h3><p>August 2-7, 2026</p></a></article></main>`,
+  "tw-cwa-typhoon": JSON.stringify({ success: "true", records: { record: [{ headline: "Sea Typhoon Warning", sent: "2026-08-11T09:00:00+08:00", web: "https://www.cwa.gov.tw/V8/E/P/Typhoon/" }] } }),
+  "tw-cwa-quake": `<div class="earthquakeInfoBox"><a href="/en-us/earthquake/details/1"><h3>Magnitude 5.2 earthquake</h3><time datetime="2026-08-11T02:00:00Z"></time></a></div>`,
+  "tw-tourism-events": `<li><div class="columnBlock"><a class="columnBlock-title" href="m1.aspx?sNo=0002019&lid=081748">2026 Solar Festival in Taiwan</a><p>2026/06/01 - 2026/09/30</p></div></li>`,
+  "tw-nia-news": `<ul class="list"><li><a href="/5475/5478/141457/142068/400001/cp_news"><time>2026-08-10</time>Entry policy announcement</a></li></ul>`,
+  "th-tmd-warning": `<div class="link-list"><div class="link-list-title"><a href="/en/warning-and-events/warning-storm/1">Heavy Rain Warning</a></div><time datetime="2026-08-11"></time></div>`,
+  "th-tat-events": `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><item><title>Amazing Thailand Festival</title><link>https://www.tatnews.org/2026/08/amazing-thailand-festival/</link><pubDate>Tue, 11 Aug 2026 09:00:00 +0000</pubDate><description>August 20-22, 2026</description></item></channel></rss>`,
+  "th-tat-news": `<a class="flex h-full w-full flex-col" href="https://www.tatnews.org/2026/08/new-campaign/"><h3>Thailand launches new tourism campaign</h3><time datetime="2026-08-09"></time></a>`,
+  "cn-nia": `<ul><li><a href="../../n147418/n147463/c170001/content.html"><p>New entry facilitation measures</p><span class="listTwPubTime">2026-08-08</span></a></li></ul>`,
+  "cn-caac": `<section id="news"><div class="n_box"><a href="/English/News/202608/t20260811_1.html"><span class="n_tit">CAAC publishes flight operations notice</span></a><p class="p_t15">2026-08-11</p></div></section>`,
+  "cn-shanghai-festivals": `<ul class="picTextList squarePicList"><li><a href="/en-FestivalsCelebrations/20260801/abc.html"><h3>Shanghai Tourism Festival</h3><p>2026-09-01 - 2026-09-30</p></a></li></ul>`,
+};
