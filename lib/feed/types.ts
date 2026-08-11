@@ -16,6 +16,10 @@ export type FeedTopic = {
   category: string;
   region: string | null;
   title: string;
+  originalTitle: string;
+  eventType: string;
+  details: Record<string, string>;
+  translationStatus: string;
   itemCount: number;
   lastUpdatedAt: string;
   isRead: boolean;

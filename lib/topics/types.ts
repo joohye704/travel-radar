@@ -16,6 +16,10 @@ export type TopicGroupingItem = {
   detectedAt: string;
   eventStart?: string | null;
   eventEnd?: string | null;
+  displayTitle?: string | null;
+  eventKey?: string | null;
+  eventType?: string | null;
+  details?: Record<string, string>;
 };
 
 export type TopicCandidate = {
@@ -28,6 +32,9 @@ export type TopicCandidate = {
   title: string;
   firstDetectedAt: string;
   lastUpdatedAt: string;
+  eventKey: string;
+  eventType: string;
+  details: Record<string, string>;
 };
 
 export type TopicGroupingResult = {

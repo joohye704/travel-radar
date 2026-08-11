@@ -8,6 +8,8 @@ export function parseChinaNia(input: CollectorParseInput) {
     const title = clean(anchor.find("p").first().text() || anchor.text());
     return item(title, absoluteUrl(anchor.attr("href"), input.source.url), {
       publishedAt: isoDate(anchor.find("span.listTwPubTime, time").first().text()),
+      eventType: "entry",
+      details: { change: title },
     });
   }).get();
   return unique(results);
@@ -21,6 +23,8 @@ export function parseCaac(input: CollectorParseInput) {
     const title = clean(row.find(".n_tit").first().text() || anchor.text());
     return item(title, absoluteUrl(anchor.attr("href"), input.source.url), {
       publishedAt: isoDate(row.find("p.p_t15, time, .date").first().text()),
+      eventType: "aviation",
+      details: { operator: "CAAC", status: title },
     });
   }).get();
   return unique(results);
@@ -31,7 +35,7 @@ export function parseShanghaiFestivals(input: CollectorParseInput) {
   const results = $("ul.picTextList.squarePicList li a, a[href*='/en-FestivalsCelebrations/']").map((_, node) => {
     const anchor = $(node);
     const title = clean(anchor.find("h2, h3, h4, .title").first().text() || anchor.text());
-    return item(title, absoluteUrl(anchor.attr("href"), input.source.url), eventDates(clean(anchor.closest("li").text())));
+    return item(title, absoluteUrl(anchor.attr("href"), input.source.url), { ...eventDates(clean(anchor.closest("li").text())), eventType: "festival" });
   }).get();
   return unique(results);
 }

@@ -21,11 +21,16 @@ export type CollectorSource = {
 
 export type CollectedItem = {
   title: string;
+  displayTitle: string;
   url: string;
   publishedAt: string | null;
   contentHash: string | null;
   eventStart: string | null;
   eventEnd: string | null;
+  eventKey: string;
+  eventType: string;
+  region: string | null;
+  details: Record<string, string>;
 };
 
 export type CollectorPayload = {
@@ -50,6 +55,8 @@ export type CollectorFetchInput = {
 export type CollectorParseInput = {
   source: CollectorSource;
   payload: CollectorPayload;
+  fetcher?: CollectorFetcher;
+  signal?: AbortSignal;
 };
 
 export type CollectorHandler = {

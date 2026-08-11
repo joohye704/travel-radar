@@ -45,11 +45,16 @@ export function createCollectorDispatcher(
 
         const payload = await handler.fetch({
           source,
-          fetcher: context.fetcher ?? globalThis.fetch,
+          fetcher: context.fetcher ?? ((url, init) => globalThis.fetch(url, init)),
           signal: context.signal,
           variables: context.variables,
         });
-        const items = await handler.parse({ source, payload });
+        const items = await handler.parse({
+          source,
+          payload,
+          fetcher: context.fetcher ?? ((url, init) => globalThis.fetch(url, init)),
+          signal: context.signal,
+        });
 
         return {
           ok: true,

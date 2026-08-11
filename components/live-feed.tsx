@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { updateTopicState, type TopicStateAction } from "@/app/actions";
+import { formatKoreanDateText } from "@/lib/feed/details";
 import { feedCounts, filterTopics } from "@/lib/feed/filters";
 import type { FeedTopic } from "@/lib/feed/types";
 
@@ -33,6 +34,17 @@ const statusStyles = {
   URGENT: "bg-rose-50 text-rose-700 ring-rose-600/20",
   NEW: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
   UPDATE: "bg-sky-50 text-sky-700 ring-sky-600/20",
+};
+
+const detailLabels: Record<string, string> = {
+  description: "설명",
+  location: "위치", route: "경로", affectedAreas: "영향지역", timing: "시점",
+  region: "지역", magnitude: "규모", intensity: "진도", time: "시각",
+  latestOccurrence: "최근 발생", occurrenceCount: "기간 내 건수", maxMagnitude: "최대 규모", maxIntensity: "최대 진도",
+  operator: "공항·항공사", status: "상태", target: "대상", period: "기간",
+  line: "노선", section: "구간", cause: "원인",
+  change: "변경", effectiveDate: "시행일", conditions: "조건",
+  type: "유형", warning: "경보", impact: "영향",
 };
 
 export function LiveFeed({ initialTopics, connected }: { initialTopics: FeedTopic[]; connected: boolean }) {
@@ -143,6 +155,18 @@ export function LiveFeed({ initialTopics, connected }: { initialTopics: FeedTopi
                   {!topic.isRead ? <span className="ml-auto flex items-center gap-1.5 text-indigo-700"><span className="size-1.5 rounded-full bg-indigo-600" aria-hidden="true" />안 읽음</span> : null}
                 </div>
                 <h2 className="mt-5 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{topic.title}</h2>
+                {topic.originalTitle !== topic.title ? <p className="mt-1 text-sm text-slate-400">원문 · {topic.originalTitle}</p> : null}
+                {Object.keys(topic.details).length ? (
+                  <dl className="mt-4 grid gap-x-6 gap-y-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
+                    {Object.entries(topic.details).map(([key, value]) => (
+                      <div key={key} className="min-w-0">
+                        <dt className="text-xs font-semibold text-slate-400">{topic.category === "festival" && key === "type" ? "행사성격" : detailLabels[key] ?? key}</dt>
+                        <dd className="mt-0.5 break-words text-sm font-medium text-slate-700">{formatKoreanDateText(value)}</dd>
+                      </div>
+                    ))}
+                    {topic.category === "festival" ? <FestivalDday details={topic.details} /> : null}
+                  </dl>
+                ) : null}
                 <div className="mt-4 flex flex-wrap gap-2 text-sm">
                   <button type="button" onClick={() => mutateTopic(topic.id, "read", !topic.isRead)} className="rounded-full bg-slate-100 px-3 py-2 font-medium text-slate-700 hover:bg-slate-200">{topic.isRead ? "안 읽음" : "읽음"}</button>
                   <button type="button" onClick={() => mutateTopic(topic.id, "saved", !topic.isSaved)} className="rounded-full bg-slate-100 px-3 py-2 font-medium text-slate-700 hover:bg-slate-200">{topic.isSaved ? "저장 해제" : "저장"}</button>
@@ -176,12 +200,21 @@ export function LiveFeed({ initialTopics, connected }: { initialTopics: FeedTopi
   );
 }
 
+function FestivalDday({ details }: { details: Record<string, string> }) {
+  const date = details.period?.match(/20\d{2}-\d{2}-\d{2}/)?.[0];
+  if (!date) return null;
+  const today = new Date();
+  const target = new Date(`${date}T00:00:00Z`);
+  const diff = Math.ceil((target.getTime() - Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate())) / 86_400_000);
+  return <div><dt className="text-xs font-semibold text-slate-400">D-Day</dt><dd className="mt-0.5 text-sm font-semibold text-indigo-700">{diff === 0 ? "D-Day" : diff > 0 ? `D-${diff}` : `D+${Math.abs(diff)}`}</dd></div>;
+}
+
 function navClass(active: boolean) {
   return `border-b-2 px-2 pb-3 text-center text-sm font-semibold transition sm:px-1 sm:pb-4 ${active ? "border-cyan-300 text-white" : "border-transparent text-slate-400 hover:text-slate-200"}`;
 }
 
 function formatTimestamp(value: string) {
-  return `${value.slice(0, 10)} ${value.slice(11, 16)} UTC`;
+  return formatKoreanDateText(value);
 }
 
 function FilterGroup<T extends string>({ label, options, selected, onSelect }: {

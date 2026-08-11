@@ -32,13 +32,17 @@ describe("topic time windows", () => {
     ["disaster", "72h-"],
     ["transport", "48h-"],
     ["aviation", "48h-"],
-    ["entry", "720h-"],
+    ["entry", "policy"],
   ])("uses the configured %s window", (category, prefix) => {
     expect(topicTimeWindow(item({ category }))).toMatch(new RegExp(`^${prefix}`));
   });
 
   it("groups festivals by event year", () => {
     expect(topicTimeWindow(item({ category: "festival", eventStart: "2027-02-01" }))).toBe("year-2027");
+  });
+
+  it("groups earthquakes into six-hour windows", () => {
+    expect(topicTimeWindow(item({ category: "disaster", eventType: "earthquake", publishedAt: "2026-08-11T22:22:00Z" }))).toBe("6h-2026-08-11T18:00:00.000Z");
   });
 });
 
@@ -72,5 +76,15 @@ describe("topic grouping", () => {
       item({ id: "2", title: "Shanghai Tourism Festival Update", category: "festival", eventStart: "2026-09-20", publishedAt: "2026-08-10" }),
     ]);
     expect(groups.size).toBe(1);
+  });
+
+  it("groups different JMA event ids by earthquake region and six-hour bucket", () => {
+    const groups = groupRadarItems([
+      item({ id: "1", category: "disaster", eventType: "earthquake", eventKey: "earthquake:20260811202530", region: "Kumamoto Region, Kumamoto Prefecture", publishedAt: "2026-08-11T20:28:00Z" }),
+      item({ id: "2", category: "disaster", eventType: "earthquake", eventKey: "earthquake:20260811221917", region: "Kumamoto Region, Kumamoto Prefecture", publishedAt: "2026-08-11T22:22:00Z" }),
+    ]);
+    expect(groups.size).toBe(1);
+    const topic = buildTopicCandidate([...groups.values()][0][0]);
+    expect(decodeURIComponent(topic.topicKey)).toBe("jp:disaster:earthquake:kumamoto-region-kumamoto-prefecture:6h-2026-08-11T18:00:00.000Z");
   });
 });

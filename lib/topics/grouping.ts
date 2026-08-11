@@ -21,6 +21,11 @@ function windowForHours(date: Date, hours: number): string {
 
 export function topicTimeWindow(item: TopicGroupingItem): string {
   const category = item.category.toLocaleLowerCase("en-US");
+  const eventType = item.eventType?.toLocaleLowerCase("en-US");
+
+  if (eventType === "typhoon") return "incident";
+  if (eventType === "earthquake") return windowForHours(itemDate(item), 6);
+  if (category === "entry") return "policy";
 
   if (category === "festival") {
     const eventDate = validDate(item.eventStart) ?? itemDate(item);
@@ -50,9 +55,12 @@ export function createTopicKey(parts: {
 export function buildTopicCandidate(item: TopicGroupingItem): TopicCandidate {
   const country = item.country.toLocaleUpperCase("en-US");
   const category = item.category.toLocaleLowerCase("en-US");
-  const normalizedEntity = normalizeEntity(item.title);
   const region = normalizeRegion(item.region);
   const timeWindow = topicTimeWindow(item);
+  const eventType = item.eventType?.toLocaleLowerCase("en-US");
+  const normalizedEntity = eventType === "earthquake"
+    ? "earthquake"
+    : normalizeEntity(item.eventKey || item.title);
   const timestamp = itemDate(item).toISOString();
 
   return {
@@ -62,9 +70,14 @@ export function buildTopicCandidate(item: TopicGroupingItem): TopicCandidate {
     normalizedEntity,
     region,
     timeWindow,
-    title: item.title.normalize("NFKC").replace(/\s+/g, " ").trim(),
+    title: (item.displayTitle || item.title).normalize("NFKC").replace(/\s+/g, " ").trim(),
     firstDetectedAt: timestamp,
     lastUpdatedAt: timestamp,
+    eventKey: eventType === "earthquake"
+      ? `earthquake:${region}:${timeWindow}`
+      : item.eventKey || normalizedEntity,
+    eventType: item.eventType || category,
+    details: item.details ?? {},
   };
 }
 

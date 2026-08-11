@@ -8,6 +8,10 @@ const topic = (overrides: Partial<FeedTopic> = {}): FeedTopic => ({
   category: "weather",
   region: null,
   title: "Typhoon warning",
+  originalTitle: "Typhoon warning",
+  eventType: "typhoon",
+  details: {},
+  translationStatus: "translated",
   itemCount: 1,
   lastUpdatedAt: new Date().toISOString(),
   isRead: false,
@@ -49,5 +53,13 @@ describe("live feed filters", () => {
   it("always excludes ignored topics and derives counts", () => {
     expect(filterTopics(topics, { country: "ALL", category: "ALL", unreadOnly: false, savedOnly: false })).toHaveLength(3);
     expect(feedCounts(topics)).toMatchObject({ unread: 2, urgent: 1 });
+  });
+
+  it("counts today's exposed topics in the Korean timezone", () => {
+    const now = new Date("2026-08-11T16:00:00.000Z");
+    expect(feedCounts([
+      topic({ id: "today", lastUpdatedAt: "2026-08-11T15:30:00.000Z" }),
+      topic({ id: "yesterday", lastUpdatedAt: "2026-08-11T14:59:59.999Z" }),
+    ], now).updatedToday).toBe(1);
   });
 });

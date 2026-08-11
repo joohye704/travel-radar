@@ -4,11 +4,16 @@ import type { CollectedItem } from "../types";
 
 const item = (overrides: Partial<CollectedItem> = {}): CollectedItem => ({
   title: "Airport operations notice",
+  displayTitle: "Airport operations notice",
   url: "",
   publishedAt: "2026-08-11T00:00:00.000Z",
   contentHash: null,
   eventStart: null,
   eventEnd: null,
+  eventKey: "aviation:airport-operations",
+  eventType: "aviation",
+  region: null,
+  details: {},
   ...overrides,
 });
 

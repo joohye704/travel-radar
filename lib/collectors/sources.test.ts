@@ -22,7 +22,7 @@ describe("initial official sources", () => {
         variables: { CWA_API_KEY: "test-cwa-key" },
       });
 
-      expect(fetcher).toHaveBeenCalledTimes(source.fetchUrls?.length ?? 1);
+      expect(fetcher.mock.calls.length).toBeGreaterThanOrEqual(source.fetchUrls?.length ?? 1);
       expect(result.ok).toBe(true);
       if (!result.ok) return;
       expect(result.items.length).toBeGreaterThanOrEqual(1);

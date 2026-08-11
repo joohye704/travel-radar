@@ -1,9 +1,9 @@
 export const SOURCE_FIXTURES: Record<string, string> = {
   "jp-jma-cyclone": JSON.stringify([{ title: "Typhoon No. 7", url: "/multi/cyclone/cyclone_detail.html?id=7", reportDateTime: "2026-08-11 09:00" }]),
-  "jp-jma-warning": `<main id="contents"><h1>Weather Warnings</h1><p>Heavy rain warning for Okinawa.</p></main>`,
+  "jp-jma-warning": JSON.stringify([{ reportDatetime: "2026-08-11T09:00:00+09:00", areaTypes: [{ areas: [{ code: "471000", warnings: [{ code: "10", status: "発表" }] }] }] }]),
   "jp-jma-quake": JSON.stringify({ items: [{ headline: "Earthquake information", link: "/multi/quake/quake_detail.html?id=1", datetime: "2026-08-11 10:30" }] }),
-  "jp-jr-east": `<main class="traininfo"><h1>JR East Train Status</h1><p>Yamanote Line: Delayed</p></main>`,
-  "jp-jnto-events": `<main><article class="c-card"><a href="/en/spot/1234/"><h3>Aomori Nebuta Festival</h3><p>August 2-7, 2026</p></a></article></main>`,
+  "jp-jr-east": `<div class="rosenBox"><div class="rosen_nameBox"><span class="name">Yamanote Line</span></div><div class="rosen_infoBox"><div class="status delay"><p class="statusIcon"><img alt="Delay"></p></div><p class="status_Text">The Yamanote Line is delayed due to Signal inspection.</p></div></div>`,
+  "jp-jnto-events": `<main><article class="c-card"><a href="spot/1234/">EVENT Festivals &amp; Events <h3>Aomori Nebuta Festival</h3><p>August 2-7, 2026</p></a></article></main>`,
   "tw-cwa-typhoon": JSON.stringify({ success: "true", records: { record: [{ headline: "Sea Typhoon Warning", sent: "2026-08-11T09:00:00+08:00", web: "https://www.cwa.gov.tw/V8/E/P/Typhoon/" }] } }),
   "tw-cwa-quake": `<div class="earthquakeInfoBox"><a href="/en-us/earthquake/details/1"><h3>Magnitude 5.2 earthquake</h3><time datetime="2026-08-11T02:00:00Z"></time></a></div>`,
   "tw-tourism-events": `<li><div class="columnBlock"><a class="columnBlock-title" href="m1.aspx?sNo=0002019&lid=081748">2026 Solar Festival in Taiwan</a><p>2026/06/01 - 2026/09/30</p></div></li>`,

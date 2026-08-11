@@ -7,8 +7,12 @@ export function parseTmdWarning(input: CollectorParseInput) {
   const results = $(".link-list").map((_, node) => {
     const row = $(node);
     const anchor = row.find(".link-list-title a, a").first();
-    return item(clean(anchor.text()), absoluteUrl(anchor.attr("href"), input.source.url), {
+    const title = clean(anchor.text());
+    return item(title, absoluteUrl(anchor.attr("href"), input.source.url), {
       publishedAt: isoDate(row.find("time").attr("datetime") || row.find("time, .date").first().text() || row.text()),
+      eventType: "weather",
+      region: "Thailand",
+      details: { region: "Thailand", warning: title },
     });
   }).get();
   return unique(results);
@@ -23,8 +27,8 @@ export function parseTatEvents(input: CollectorParseInput) {
       const url = clean(row.find("link").first().text()) || input.source.url;
       const publishedAt = isoDate(row.find("pubDate").first().text());
       return title ? item(title, absoluteUrl(url, input.source.url), {
-        ...eventDates(clean(row.text())),
         publishedAt,
+        eventType: "festival",
       }) : null;
     }).get().filter((value) => value !== null);
     return unique(results).slice(0, 30);
@@ -33,7 +37,7 @@ export function parseTatEvents(input: CollectorParseInput) {
   const results = $("a[href*='/Event-and-Festival/'], a[href*='/event/'], .event-card a").map((_, node) => {
     const anchor = $(node);
     const title = clean(anchor.find("h2, h3, h4, .title").first().text() || anchor.text());
-    return item(title, absoluteUrl(anchor.attr("href"), input.source.url), eventDates(clean(anchor.closest("article, li, .event-card, div").text())));
+    return item(title, absoluteUrl(anchor.attr("href"), input.source.url), { ...eventDates(clean(anchor.closest("article, li, .event-card, div").text())), eventType: "festival" });
   }).get();
   return unique(results);
 }

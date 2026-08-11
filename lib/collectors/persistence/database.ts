@@ -36,14 +36,19 @@ export async function saveCollectionResult(
   const summary = emptySummary();
   for (const collected of result.items) {
     const urgent = isUrgent(source.category, collected.title);
-    const { data, error } = await client.rpc("travel_save_radar_item", {
+    const { data, error } = await client.rpc("travel_save_radar_item_v02", {
       p_source_id: source.databaseId,
       p_title: collected.title,
+      p_display_title: collected.displayTitle,
       p_url: collected.url,
       p_published_at: collected.publishedAt,
       p_content_hash: collected.contentHash,
       p_event_start: collected.eventStart,
       p_event_end: collected.eventEnd,
+      p_event_key: collected.eventKey,
+      p_event_type: collected.eventType,
+      p_region: collected.region,
+      p_details: collected.details,
       p_fingerprint: fingerprintFor(collected),
       p_urgent: urgent,
     });

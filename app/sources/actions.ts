@@ -6,6 +6,7 @@ import { TRAVEL_RADAR_SOURCES } from "@/lib/collectors/sources/registry";
 import { saveCollectionResult } from "@/lib/collectors/persistence/server";
 import { createServerClient } from "@/lib/supabase/server";
 import type { RunSourceResponse } from "@/lib/sources/types";
+import { translatePendingTopics } from "@/lib/translation/topics";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -31,6 +32,7 @@ export async function runSourceNow(databaseId: string): Promise<RunSourceRespons
     { failCount: sourceState.fail_count },
   );
   const saved = await saveCollectionResult(client, result);
+  await translatePendingTopics(client, { limit: 3 });
   revalidatePath("/sources");
   if (result.ok && (saved.inserted > 0 || saved.updated > 0)) revalidatePath("/");
 

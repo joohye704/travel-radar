@@ -2,7 +2,10 @@ import "server-only";
 
 import { createServerClient } from "@/lib/supabase/server";
 import { hasServerSupabaseEnvironment } from "@/lib/supabase/env";
+import { aggregateTopicDetails } from "./details";
+import { recentPublishedItems } from "./freshness";
 import type { FeedItem, FeedTopic } from "./types";
+import type { Json } from "@/types/database";
 
 type FeedRow = {
   id: string;
@@ -10,6 +13,12 @@ type FeedRow = {
   category: string;
   region: string | null;
   title: string;
+  title_original: string | null;
+  title_ko: string | null;
+  event_type: string | null;
+  details: Json;
+  details_ko: Json;
+  translation_status: string;
   item_count: number;
   last_updated_at: string;
   is_read: boolean;
@@ -21,6 +30,10 @@ type FeedRow = {
     url: string;
     published_at: string | null;
     detected_at: string;
+    event_start: string | null;
+    event_end: string | null;
+    region: string | null;
+    details: Json;
     status: string;
     source: { name: string };
   }>;
@@ -42,6 +55,12 @@ export async function loadLiveFeed(): Promise<{ topics: FeedTopic[]; connected: 
       category,
       region,
       title,
+      title_original,
+      title_ko,
+      event_type,
+      details,
+      details_ko,
+      translation_status,
       item_count,
       last_updated_at,
       is_read,
@@ -53,6 +72,10 @@ export async function loadLiveFeed(): Promise<{ topics: FeedTopic[]; connected: 
         url,
         published_at,
         detected_at,
+        event_start,
+        event_end,
+        region,
+        details,
         status,
         source:travel_sources!travel_radar_items_source_id_fkey(name)
       )
@@ -61,8 +84,11 @@ export async function loadLiveFeed(): Promise<{ topics: FeedTopic[]; connected: 
   if (error) throw new Error(`Failed to load live feed: ${error.message}`);
 
   const rows = data as unknown as FeedRow[];
-  const topics = rows.map((row): FeedTopic => {
-    const items: FeedItem[] = row.items
+  const now = new Date();
+  const topics = rows.flatMap((row): FeedTopic[] => {
+    const sortedRows = recentPublishedItems(row.items, now);
+    if (!sortedRows.length) return [];
+    const items: FeedItem[] = sortedRows
       .map((entry) => ({
         id: entry.id,
         title: entry.title,
@@ -71,22 +97,39 @@ export async function loadLiveFeed(): Promise<{ topics: FeedTopic[]; connected: 
         detectedAt: entry.detected_at,
         status: statuses.has(entry.status) ? entry.status as FeedItem["status"] : "NEW",
         sourceName: entry.source.name,
-      }))
-      .sort((a, b) => b.detectedAt.localeCompare(a.detectedAt));
-    return {
+      }));
+    return [{
       id: row.id,
       country: row.country,
       category: row.category,
       region: row.region,
-      title: row.title,
-      itemCount: row.item_count,
-      lastUpdatedAt: row.last_updated_at,
+      title: row.title_ko || row.title_original || row.title,
+      originalTitle: row.title_original || row.title,
+      eventType: row.event_type || row.category,
+      details: aggregateTopicDetails({
+        category: row.category,
+        eventType: row.event_type || row.category,
+        topicDetails: row.details,
+        translatedTopicDetails: row.details_ko,
+        translationStatus: row.translation_status,
+        items: sortedRows.map((entry) => ({
+          region: entry.region,
+          publishedAt: entry.published_at,
+          detectedAt: entry.detected_at,
+          eventStart: entry.event_start,
+          eventEnd: entry.event_end,
+          details: entry.details,
+        })),
+      }),
+      translationStatus: row.translation_status,
+      itemCount: items.length,
+      lastUpdatedAt: sortedRows[0].published_at as string,
       isRead: row.is_read,
       isSaved: row.is_saved,
       isIgnored: row.is_ignored,
       status: items[0]?.status ?? "NEW",
       items,
-    };
+    }];
   });
   return { topics, connected: true };
 }

@@ -5,6 +5,7 @@ import { saveCollectionResult } from "../../../lib/collectors/persistence/databa
 import { collectSource } from "../../../lib/collectors/sources/collector";
 import { TRAVEL_RADAR_SOURCES } from "../../../lib/collectors/sources/registry";
 import type { Database } from "../../../types/database";
+import { translatePendingTopics } from "../../../lib/translation/topics";
 import { dueSources, type SchedulableSource } from "./due";
 
 type Env = {
@@ -43,7 +44,9 @@ export async function runDueSources(env: Env, now = new Date()) {
     return { sourceId: registered.id, ok: collected.ok, saved };
   }));
 
-  return { checkedAt: now.toISOString(), due: due.length, results };
+  const translations = await translatePendingTopics(client, { limit: 8 });
+
+  return { checkedAt: now.toISOString(), due: due.length, results, translations };
 }
 
 export default {

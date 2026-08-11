@@ -11,15 +11,27 @@ export function filterTopics(topics: readonly FeedTopic[], filters: FeedFilters)
   }).sort((a, b) => b.lastUpdatedAt.localeCompare(a.lastUpdatedAt));
 }
 
-export function feedCounts(topics: readonly FeedTopic[]) {
+function koreanDateKey(value: string | Date): string {
+  const date = value instanceof Date ? value : new Date(value);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((entry) => entry.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
+export function feedCounts(topics: readonly FeedTopic[], now = new Date()) {
   let unread = 0;
   let urgent = 0;
   let updatedToday = 0;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = koreanDateKey(now);
   for (const topic of topics) {
     if (!topic.isRead && !topic.isIgnored) unread += 1;
     if (topic.status === "URGENT" && !topic.isIgnored) urgent += 1;
-    if (topic.lastUpdatedAt.slice(0, 10) === today && !topic.isIgnored) updatedToday += 1;
+    if (koreanDateKey(topic.lastUpdatedAt) === today && !topic.isIgnored) updatedToday += 1;
   }
   return { unread, urgent, updatedToday };
 }

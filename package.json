@@ -8,6 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "repair:v02:targeted": "node scripts/run-repair-v02-targeted.mjs",
+    "reprocess:v02": "node scripts/run-reprocess-v02.mjs",
+    "validate:live": "node scripts/run-live-validation.mjs",
     "worker:check": "wrangler deploy --dry-run",
     "worker:dev": "wrangler dev",
     "worker:deploy": "wrangler deploy"
